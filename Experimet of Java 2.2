@@ -1,0 +1,161 @@
+import java.io.*;
+import java.util.*;
+
+public class JavaAdvancedExamples {
+
+    // ===========================
+    // Part A: Sum of Integers Using Autoboxing and Unboxing
+    // ===========================
+    static void sumOfIntegers() {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Enter integers separated by space:");
+        String input = sc.nextLine();
+        String[] numbers = input.split("\\s+");
+        ArrayList<Integer> intList = new ArrayList<>();
+
+        for (String numStr : numbers) {
+            intList.add(Integer.parseInt(numStr)); // Autoboxing
+        }
+
+        int sum = 0;
+        for (Integer num : intList) {
+            sum += num; // Unboxing
+        }
+
+        System.out.println("Total Sum: " + sum);
+    }
+
+    // ===========================
+    // Part B: Serialization and Deserialization of Student Object
+    // ===========================
+    static class Student implements Serializable {
+        int studentID;
+        String name;
+        double grade;
+
+        Student(int studentID, String name, double grade) {
+            this.studentID = studentID;
+            this.name = name;
+            this.grade = grade;
+        }
+
+        public String toString() {
+            return "ID: " + studentID + ", Name: " + name + ", Grade: " + grade;
+        }
+    }
+
+    static void serializeStudent() {
+        Student s = new Student(101, "Alice", 9.2);
+        String filename = "student.ser";
+
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename))) {
+            oos.writeObject(s);
+            System.out.println("Student object serialized to " + filename);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
+            Student deserializedStudent = (Student) ois.readObject();
+            System.out.println("Deserialized Student: " + deserializedStudent);
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // ===========================
+    // Part C: Menu-Based Employee Management System Using File Handling
+    // ===========================
+    static class Employee implements Serializable {
+        String name;
+        int id;
+        String designation;
+        double salary;
+
+        Employee(String name, int id, String designation, double salary) {
+            this.name = name;
+            this.id = id;
+            this.designation = designation;
+            this.salary = salary;
+        }
+
+        public String toString() {
+            return "ID: " + id + ", Name: " + name + ", Designation: " + designation + ", Salary: " + salary;
+        }
+    }
+
+    static void employeeManagement() {
+        Scanner sc = new Scanner(System.in);
+        String filename = "employees.dat";
+
+        while (true) {
+            System.out.println("\n=== Employee Management Menu ===");
+            System.out.println("1. Add Employee");
+            System.out.println("2. Display All Employees");
+            System.out.println("3. Exit");
+            System.out.print("Choose an option: ");
+            int choice = sc.nextInt();
+            sc.nextLine(); // Consume newline
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Employee Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Employee ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Designation: ");
+                    String designation = sc.nextLine();
+                    System.out.print("Enter Salary: ");
+                    double salary = sc.nextDouble();
+                    sc.nextLine();
+
+                    Employee emp = new Employee(name, id, designation, salary);
+                    try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename, true)) {
+                        protected void writeStreamHeader() throws IOException {} // Avoid header overwrite
+                    }) {
+                        oos.writeObject(emp);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    System.out.println("Employee added successfully.");
+                    break;
+
+                case 2:
+                    try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
+                        System.out.println("Employee Records:");
+                        while (true) {
+                            Employee e = (Employee) ois.readObject();
+                            System.out.println(e);
+                        }
+                    } catch (EOFException e) {
+                        // End of file reached
+                    } catch (IOException | ClassNotFoundException e) {
+                        e.printStackTrace();
+                    }
+                    break;
+
+                case 3:
+                    System.out.println("Exiting...");
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+
+    // ===========================
+    // Main Method
+    // ===========================
+    public static void main(String[] args) {
+        System.out.println("=== Part A: Sum of Integers ===");
+        sumOfIntegers();
+
+        System.out.println("\n=== Part B: Serialization of Student ===");
+        serializeStudent();
+
+        System.out.println("\n=== Part C: Employee Management System ===");
+        employeeManagement();
+    }
+}
